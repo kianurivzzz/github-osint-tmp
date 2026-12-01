@@ -1,8 +1,22 @@
+import time
+
 import requests
+from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_fixed
 
 API_URL = "https://api.github.com"
 
 
+def _log_retry(retry_state):
+    print(f"Повтор запроса, попытка {retry_state.attempt_number}: {retry_state.args}")
+
+
+@retry(
+    retry=retry_if_exception_type(requests.ConnectionError),
+    stop=stop_after_attempt(3),
+    wait=wait_fixed(2),
+    before_sleep=_log_retry,
+    reraise=True,
+)
 def _get(path, token, proxy=None, params=None):
     headers = {"Accept": "application/vnd.github+json"}
     if token:
