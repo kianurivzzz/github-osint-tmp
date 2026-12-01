@@ -1,5 +1,3 @@
-import time
-
 import requests
 from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_fixed
 
@@ -7,7 +5,7 @@ API_URL = "https://api.github.com"
 
 
 def _log_retry(retry_state):
-    print(f"Повтор запроса, попытка {retry_state.attempt_number}: {retry_state.args}")
+    print(f"Повтор запроса, попытка {retry_state.attempt_number}: {retry_state.args[0]}")
 
 
 @retry(
