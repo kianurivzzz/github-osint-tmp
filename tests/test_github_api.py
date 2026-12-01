@@ -75,3 +75,20 @@ def test_get_commit_emails_skips_empty_repo(mock_get):
     emails = github_api.get_commit_emails("octocat", ["empty", "Hello-World"], token=None)
 
     assert emails == ["octocat@example.com"]
+
+
+@patch("github_api.requests.get")
+def test_get_retries_on_connection_error(mock_get, capsys):
+    mock_get.side_effect = [
+        requests.ConnectionError("сеть недоступна"),
+        make_response({"login": "octocat", "created_at": "2011-01-25T18:44:36Z"}),
+    ]
+
+    with patch.object(github_api._get.retry, "sleep"):
+        profile = github_api.get_profile("octocat", token="test-token")
+
+    assert profile["login"] == "octocat"
+    assert mock_get.call_count == 2
+
+    output = capsys.readouterr().out
+    assert "test-token" not in output
